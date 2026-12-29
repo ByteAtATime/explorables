@@ -1,0 +1,26 @@
+<div class="closing">
+  <div>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .closing {
+    background: var(--band);
+    margin-top: 89px;
+  }
+
+  .closing > div {
+    max-width: 680px;
+    margin: auto;
+    padding: 88px 40px;
+  }
+
+  .closing :global(h2) {
+    margin-top: 0;
+  }
+
+  .closing :global(p:last-child) {
+    margin: 0;
+  }
+</style>

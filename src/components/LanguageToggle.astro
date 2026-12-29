@@ -1,0 +1,8 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { strings } from '../lib/strings'
+
+const other = Astro.currentLocale === 'tok' ? 'en' : 'tok'
+---
+
+<a class="button" href={getRelativeLocaleUrl(other)} lang={other} hreflang={other}>{strings[other].languageName}</a>

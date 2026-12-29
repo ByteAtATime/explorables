@@ -1,0 +1,43 @@
+---
+import HeroTree from '../figures/HeroTree.svelte'
+---
+
+<div class="band">
+  <div class="hero">
+    <div>
+      <slot />
+    </div>
+    <div>
+      <HeroTree client:load locale={Astro.currentLocale} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .band {
+    background: var(--band);
+    margin-bottom: 44px;
+  }
+
+  .hero {
+    max-width: 1120px;
+    margin: auto;
+    padding: 20px 20px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 36px;
+    align-items: center;
+  }
+
+  .hero :global(p) {
+    max-width: 34em;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding-top: 8px;
+    }
+  }
+</style>

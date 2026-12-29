@@ -1,0 +1,25 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import Closing from '../components/Closing.astro'
+import Hero from '../components/Hero.astro'
+import Article from '../layouts/Article.astro'
+
+type Props = { article: CollectionEntry<'articles'> }
+
+export const getStaticPaths = async () => {
+  const articles = await getCollection('articles')
+  return articles.map((article) => ({
+    params: { locale: article.id === 'en' ? undefined : article.id },
+    props: { article },
+  }))
+}
+
+const components = { Closing, Hero }
+
+const { article } = Astro.props
+const { Content } = await render(article)
+---
+
+<Article {...article.data}>
+  <Content components={components} />
+</Article>

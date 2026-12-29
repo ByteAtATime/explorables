@@ -1,0 +1,98 @@
+---
+title: "How Merkle trees work"
+---
+
+import BuildFigure from "../figures/BuildFigure.svelte";
+import DiffFigure from "../figures/DiffFigure.svelte";
+import EditFigure from "../figures/EditFigure.svelte";
+import HashFigure from "../figures/HashFigure.svelte";
+import ProofFigure from "../figures/ProofFigure.svelte";
+import SizeFigure from "../figures/SizeFigure.svelte";
+
+<Hero>
+
+# What are Merkle trees?
+
+If you were given a large document, how could you figure out which part was tampered with? Merkle trees to the rescue!
+
+</Hero>
+
+Let's say you wanted to download a big file. Lots of people have a copy and are willing to send it to you, but you don't know any of them. Most are trustworthy, but any one of them could be malicious and tamper with the file!
+
+How would you catch that? You could have someone you trust send you the whole file, but then you wouldn't need everyone else. What you really want is something small from a trusted source that can vouch for the entire file.
+
+In this post, I'll show you a technique that does exactly that, called a Merkle tree. But first, I need to introduce you to something cool that underlies all of that: hashes.
+
+## Hashes
+
+Your fingerprint is unique: nobody else has the same one. If you want to know whether two people are actually the same person, you can compare their fingerprints. If the prints match, it's the same person; if they don't, it isn't.
+
+Data can have fingerprints too! A computer can take a huge number and turn it into a short fingerprint, called a hash. To check whether two pieces of data are the same, just compare their hashes: if the hashes match, so does the data. There are many ways to compute a hash. In this post I'll use SHA-256, because it's the industry standard and very widely used.
+
+All of these methods share a very useful property: if you change the input even slightly, the hash changes completely. Take a look:
+
+<HashFigure client:load locale="en" />
+
+Try editing the text. Changing a single word gives you a totally different hash!
+
+Throughout this post, I'll also show hashes as little tiles, because I don't want to stare at endless strings of numbers, and I doubt you do either.
+
+## Two flawed approaches
+
+Back to that very big file you wanted to download. You might be thinking, "I can just use a hash! If I hash the whole file, I can tell whether my copy is good."
+
+The trouble is that you need the entire file before you can check it, and the download could take ages. And if the hash doesn't match, all you know is that something is wrong, not which part.
+
+"Fine," you say, "I'll split the file into chunks and hash each one. If a hash doesn't match, I'll know exactly which chunk is bad!" That works, but it has its own problem: every chunk needs its own hash, so a very big file means a very long list of hashes. And how do you know you can trust the list? Someone malicious could have altered one of the hashes, and you'd have no way to be sure they're all genuine.
+
+The first approach is compact. The second is informative. We'd like both, please!
+
+## Merkle trees to the rescue!
+
+So, then, do both. Hash every chunk, then pair up the hashes and hash each pair. Keep going until there's just one hash left at the top, called the **root hash**:
+
+<BuildFigure client:load locale="en" />
+
+Notice that the root depends on every hash below it, and therefore on every chunk.
+
+Ralph Merkle came up with this idea in 1979, which is how Merkle trees got their name.
+
+## One bad chunk goes a long way
+
+Suppose you get the root hash from someone you trust. It might come from the official website, a signed release, or a friend. Once you know the root hash is right, you can accept chunks from anyone, because you'll be able to tell if someone sends you a bad one. Try tampering with a chunk:
+
+<EditFigure client:load locale="en" />
+
+When you change a chunk, its hash changes. That changes every hash above it, all the way up to the root. If the root doesn't match, you know there's a bad chunk somewhere.
+
+But which one? You can figure that out too! Start at the root. If it doesn't match, look at the two hashes beneath it. If one of them is correct, everything below it is fine, so you only need to follow the other one down.
+
+<DiffFigure client:load locale="en" />
+
+## Proving a chunk without the file
+
+There's another situation that Merkle trees shine in. Say someone hands you a page and swears it's from the document. You have the root and nothing else. How much more do they need to send you?
+
+Very little, as it turns out. Each time you climb a level, you're only missing the neighboring hash. As long as they send that with the chunk, you're golden:
+
+<ProofFigure client:load locale="en" />
+
+You end up with very little data: one chunk and a handful of hashes. You learn nothing about the contents of the other chunks, yet you can be sure that this one belongs to the tree.
+
+## How cool is that?
+
+Each step up the tree halves the number of hashes: 8 become 4, 4 become 2, 2 become 1, and you're done! Even as the number of chunks explodes, the path to the top barely grows. See for yourself:
+
+<SizeFigure client:load locale="en" />
+
+Doubling the size of the file adds just one more hash to the proof. Even with 1,073,741,824 chunks, you only need 30 hashes. That's tiny, and it takes hardly any work to check!
+
+## You've already met Merkle trees
+
+**Git**: A repository contains lots of hashes, linked together in a graph. Strictly speaking, it's not a Merkle tree, but it's a close relative.
+
+**Bitcoin**: Each block contains many transactions. They're all hashed into a Merkle tree, and the root is stored in the block header. That makes it cheap to check whether a transaction is in a given block.
+
+**Certificate Transparency**: Every certificate goes into a giant Merkle tree, and anyone can check that a given certificate is there. If someone tampers with the records, everyone else can see.
+
+**BitTorrent**: Remember the big file and all those strangers from the beginning? That's basically BitTorrent! Each file has its own tree, so if a chunk is bad, the software can spot it and throw away just that chunk.
